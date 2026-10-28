@@ -45,6 +45,16 @@ class EventConsumer:
                 if message.error():
                     raise KafkaException(message.error())
 
+                # Print the message key to see what messages are being received
+                # when changing the number of partitions
+                key = message.key().decode() if message.key() else None
+                print(
+                    f"consumer={os.getpid()} "
+                    f"partition={message.partition()} "
+                    f"offset={message.offset()} "
+                    f"key={key}"
+                )
+
                 handler(message)
                 count += 1
         finally:
