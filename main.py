@@ -36,6 +36,16 @@ def main() -> None:
                       help="Only publish events")
     mode.add_argument("-c", "--consume", action="store_true",
                       help="Only consume events")
+    parser.add_argument(
+        "--group-id",
+        help="Consumer group id (defaults to KAFKA_GROUP_ID)",
+    )
+    parser.add_argument(
+        "--offset-reset",
+        choices=("earliest", "latest"),
+        default="earliest",
+        help="Where a consumer group without committed offsets starts",
+    )
     args = parser.parse_args()
 
     if args.inference:
@@ -61,7 +71,10 @@ def main() -> None:
     
 
     if args.consume:
-        consume_events()
+        consume_events(
+            group_id=args.group_id,
+            offset_reset=args.offset_reset,
+        )
         return
     
     parser.print_help()

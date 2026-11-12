@@ -70,9 +70,13 @@ def handle_event(message: Message) -> None:
             send_to_dlq(message, f"retries exhausted: {error.orig}")
 
 
-def consume_events(limit: Optional[int] = None) -> None:
+def consume_events(
+    limit: Optional[int] = None,
+    group_id: Optional[str] = None,
+    offset_reset: str = "earliest",
+) -> None:
     create_tables()
-    consumer = EventConsumer()
+    consumer = EventConsumer(group_id=group_id, offset_reset=offset_reset)
 
     print("\n--- Consuming events ---")
     try:

@@ -10,16 +10,31 @@ class EventConsumer:
     _consumer: Consumer = None
     _running: bool = False
 
-    def __init__(self) -> None:
+    def __init__(
+        self,
+        group_id: Optional[str] = None,
+        offset_reset: str = "earliest",
+    ) -> None:
         load_dotenv()
+
+        if offset_reset not in {"earliest", "latest"}:
+            raise ValueError("offset_reset must be 'earliest' or 'latest'")
+
+        self._group_id = group_id or os.getenv("KAFKA_GROUP_ID")
+        if not self._group_id:
+            raise ValueError("A consumer group id is required")
+
+        topic = os.getenv("KAFKA_TOPIC")
+        if not topic:
+            raise ValueError("KAFKA_TOPIC is not set")
         self._consumer = Consumer(
             {
                 "bootstrap.servers": os.getenv("KAFKA_BOOTSTRAP_SERVERS"),
-                "group.id": os.getenv("KAFKA_GROUP_ID"),
-                "auto.offset.reset": "earliest",
+                "group.id": self._group_id,
+                "auto.offset.reset": offset_reset,
             }
         )
-        self._consumer.subscribe([os.getenv("KAFKA_TOPIC")])
+        self._consumer.subscribe([topic])
 
     def consume(
         self,
@@ -48,7 +63,9 @@ class EventConsumer:
                 # Print the message key to see what messages are being received
                 # when changing the number of partitions
                 key = message.key().decode() if message.key() else None
+
                 print(
+                    f"group={self._group_id} "
                     f"consumer={os.getpid()} "
                     f"partition={message.partition()} "
                     f"offset={message.offset()} "

@@ -8,6 +8,26 @@ from src.event_producer import EventProducer
 EVENTS = [("first", "a"), ("second", "b")]
 
 
+def test_event_consumer_accepts_group_and_offset_reset(monkeypatch):
+    captured = {}
+
+    class FakeConsumer:
+        def __init__(self, config):
+            captured["config"] = config
+
+        def subscribe(self, topics):
+            captured["topics"] = topics
+
+    monkeypatch.setattr("src.event_consumer.Consumer", FakeConsumer)
+    monkeypatch.setenv("KAFKA_TOPIC", "consumer-groups-lab")
+
+    EventConsumer(group_id="consumer-group-d", offset_reset="latest")
+
+    assert captured["config"]["group.id"] == "consumer-group-d"
+    assert captured["config"]["auto.offset.reset"] == "latest"
+    assert captured["topics"] == ["consumer-groups-lab"]
+
+
 def test_event_consumer(topic):
     producer = EventProducer()
     for key, value in EVENTS:
@@ -66,6 +86,15 @@ def test_sigint_inside_loop_finishes_current_message(monkeypatch):
         def error(self):
             return None
 
+        def key(self):
+            return b"test-event"
+
+        def partition(self):
+            return 0
+
+        def offset(self):
+            return 0
+
     message = FakeMessage()
 
     class OneMessage:
@@ -78,6 +107,7 @@ def test_sigint_inside_loop_finishes_current_message(monkeypatch):
 
     fake_consumer = OneMessage()
     consumer._consumer = fake_consumer
+    consumer._group_id = "test-consumer-group"
     current_handler = signal.default_int_handler
 
     def install_handler(sig, handler):
