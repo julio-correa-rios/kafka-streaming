@@ -32,6 +32,12 @@ class EventConsumer:
                 "bootstrap.servers": os.getenv("KAFKA_BOOTSTRAP_SERVERS"),
                 "group.id": self._group_id,
                 "auto.offset.reset": offset_reset,
+                "enable.auto.offset.store": True,
+                "enable.auto.commit": True,
+                "auto.commit.interval.ms": 5000,
+                "session.timeout.ms": int(
+                    os.getenv("KAFKA_SESSION_TIMEOUT_MS", "6000")
+                ),
             }
         )
         self._consumer.subscribe([topic])
