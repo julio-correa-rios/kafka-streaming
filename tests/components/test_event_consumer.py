@@ -96,6 +96,7 @@ def test_sigint_inside_loop_finishes_current_message(monkeypatch):
             return 0
 
     message = FakeMessage()
+    actions = []
 
     class OneMessage:
         def __init__(self):
@@ -104,6 +105,9 @@ def test_sigint_inside_loop_finishes_current_message(monkeypatch):
         def poll(self, timeout):
             self.poll_count += 1
             return message
+
+        def commit(self, message, asynchronous):
+            actions.append(("commit", message, asynchronous))
 
     fake_consumer = OneMessage()
     consumer._consumer = fake_consumer
@@ -120,6 +124,7 @@ def test_sigint_inside_loop_finishes_current_message(monkeypatch):
     handled = []
 
     def handle(received):
+        actions.append(("handle", received))
         handled.append(received)
         current_handler(signal.SIGINT, None)
 
@@ -128,3 +133,7 @@ def test_sigint_inside_loop_finishes_current_message(monkeypatch):
     assert handled == [message]
     assert count == 1
     assert fake_consumer.poll_count == 1
+    assert actions == [
+    ("commit", message, False),
+    ("handle", message),
+    ]

@@ -32,9 +32,9 @@ class EventConsumer:
                 "bootstrap.servers": os.getenv("KAFKA_BOOTSTRAP_SERVERS"),
                 "group.id": self._group_id,
                 "auto.offset.reset": offset_reset,
-                "enable.auto.offset.store": True,
-                "enable.auto.commit": True,
-                "auto.commit.interval.ms": 5000,
+                "enable.auto.offset.store": False,
+                "enable.auto.commit": False,
+                # "auto.commit.interval.ms": 5000,
                 "session.timeout.ms": int(
                     os.getenv("KAFKA_SESSION_TIMEOUT_MS", "6000")
                 ),
@@ -78,12 +78,23 @@ class EventConsumer:
                     f"key={key}"
                 )
 
+                self.commit(message, asynchronous=False)
                 handler(message)
                 count += 1
         finally:
             signal.signal(signal.SIGINT, previous_handler)
 
         return count
+
+    def commit(
+    self,
+    message: Message,
+    asynchronous: bool = False,
+    ) -> None:
+        self._consumer.commit(
+            message=message,
+            asynchronous=asynchronous,
+        )
 
     def close(self) -> None:
         self._consumer.close()
