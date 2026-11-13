@@ -134,6 +134,6 @@ def test_sigint_inside_loop_finishes_current_message(monkeypatch):
     assert count == 1
     assert fake_consumer.poll_count == 1
     assert actions == [
-    ("commit", message, False),
     ("handle", message),
+    ("commit", message, False),
     ]

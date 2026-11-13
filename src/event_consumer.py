@@ -78,8 +78,8 @@ class EventConsumer:
                     f"key={key}"
                 )
 
-                self.commit(message, asynchronous=False)
                 handler(message)
+                self.commit(message, asynchronous=False)
                 count += 1
         finally:
             signal.signal(signal.SIGINT, previous_handler)
