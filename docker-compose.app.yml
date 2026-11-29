@@ -6,9 +6,11 @@ services:
     command: python main.py -p -r
     env_file: .env
     environment:
-      KAFKA_BOOTSTRAP_SERVERS: kafka:9093
+      KAFKA_BOOTSTRAP_SERVERS: kafka-1:9093,kafka-2:9093,kafka-3:9093
     depends_on:
-      - kafka
+      - kafka-1
+      - kafka-2
+      - kafka-3
     restart: unless-stopped
   
   inference-producer:
@@ -18,9 +20,11 @@ services:
     command: python main.py -p --inference
     env_file: .env
     environment:
-      KAFKA_BOOTSTRAP_SERVERS: kafka:9093
+      KAFKA_BOOTSTRAP_SERVERS: kafka-1:9093,kafka-2:9093,kafka-3:9093
     depends_on:
-      - kafka
+      - kafka-1
+      - kafka-2
+      - kafka-3
     restart: unless-stopped
 
 
@@ -31,9 +35,11 @@ services:
     command: python main.py -p --poison
     env_file: .env
     environment:
-      KAFKA_BOOTSTRAP_SERVERS: kafka:9093
+      KAFKA_BOOTSTRAP_SERVERS: kafka-1:9093,kafka-2:9093,kafka-3:9093
     depends_on:
-      - kafka
+      - kafka-1
+      - kafka-2
+      - kafka-3
     restart: unless-stopped
 
   consumer:
@@ -43,11 +49,13 @@ services:
     command: python main.py -c
     env_file: .env
     environment:
-      KAFKA_BOOTSTRAP_SERVERS: kafka:9093
+      KAFKA_BOOTSTRAP_SERVERS: kafka-1:9093,kafka-2:9093,kafka-3:9093
       POSTGRES_HOST: postgres
       POSTGRES_PORT: "5432"
     depends_on:
-      - kafka
+      - kafka-1
+      - kafka-2
+      - kafka-3
       - postgres
     restart: unless-stopped
 
