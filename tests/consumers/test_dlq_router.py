@@ -18,7 +18,9 @@ def read_one(topic: str, monkeypatch):
 
 
 def test_unknown_type_goes_to_dlq(topic, dlq_topic, monkeypatch):
-    EventProducer().publish("poison-test-1", json.dumps({"type": "refund"}))
+    producer = EventProducer()
+    producer.publish("poison-test-1", json.dumps({"type": "refund"}))
+    producer.flush()
 
     consumer = EventConsumer()
     consumer.consume(handle_event, limit=1)
@@ -32,7 +34,9 @@ def test_unknown_type_goes_to_dlq(topic, dlq_topic, monkeypatch):
 
 
 def test_bad_json_goes_to_dlq(topic, dlq_topic, monkeypatch):
-    EventProducer().publish("bad-test-1", "not json")
+    producer = EventProducer()
+    producer.publish("bad-test-1", "not json")
+    producer.flush()
 
     consumer = EventConsumer()
     consumer.consume(handle_event, limit=1)
@@ -49,7 +53,9 @@ def db_down(*args):
 def test_db_error_requeues_with_one_less_retry(topic, monkeypatch):
     monkeypatch.setenv("RETRY_DELAY_SECONDS", "0")
     monkeypatch.setattr(router, "persist_event", db_down)
-    EventProducer().publish("retry-test-1", json.dumps({"type": "persist", "retry": 2}))
+    producer = EventProducer()
+    producer.publish("retry-test-1", json.dumps({"type": "persist", "retry": 2}))
+    producer.flush()
 
     consumer = EventConsumer()
     consumer.consume(handle_event, limit=1)
@@ -63,7 +69,9 @@ def test_db_error_requeues_with_one_less_retry(topic, monkeypatch):
 
 def test_db_error_with_no_retries_goes_to_dlq(topic, dlq_topic, monkeypatch):
     monkeypatch.setattr(router, "persist_event", db_down)
-    EventProducer().publish("retry-test-2", json.dumps({"type": "persist", "retry": 0}))
+    producer = EventProducer()
+    producer.publish("retry-test-2", json.dumps({"type": "persist", "retry": 0}))
+    producer.flush()
 
     consumer = EventConsumer()
     consumer.consume(handle_event, limit=1)

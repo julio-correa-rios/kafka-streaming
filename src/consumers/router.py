@@ -20,6 +20,7 @@ def publish_to(topic: str, key: str, value: str) -> None:
     if topic not in _producers:
         _producers[topic] = EventProducer(topic)
     _producers[topic].publish(key, value)
+    _producers[topic].flush()
 
 
 def dlq_topic() -> str:

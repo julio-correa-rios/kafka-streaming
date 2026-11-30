@@ -20,6 +20,7 @@ def test_persist_event_writes_a_trip(topic, db):
     }
     producer = EventProducer()
     producer.publish("trip-test-1", json.dumps(payload))
+    producer.flush()
 
     consumer = EventConsumer()
     consumer.consume(persist_event, limit=1)
@@ -36,6 +37,7 @@ def test_persist_event_writes_a_trip(topic, db):
 def test_persist_event_skips_bad_json(topic, db):
     producer = EventProducer()
     producer.publish("trip-test-bad", "not-json")
+    producer.flush()
 
     consumer = EventConsumer()
     consumer.consume(persist_event, limit=1)

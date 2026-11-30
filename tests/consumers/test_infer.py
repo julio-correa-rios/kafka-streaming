@@ -19,6 +19,7 @@ def test_infer_event_writes_recommended_price(topic, db):
     }
     producer = EventProducer()
     producer.publish("infer-test-1", json.dumps(payload))
+    producer.flush()
 
     consumer = EventConsumer()
     consumer.consume(handle_event, limit=1)

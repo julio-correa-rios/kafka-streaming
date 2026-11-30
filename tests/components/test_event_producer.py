@@ -4,6 +4,7 @@ from src.event_producer import EventProducer
 def test_event_producer(topic):
     producer = EventProducer()
     producer.publish("test-event", "hello")
+    producer.flush()
     
     received = []
     consumer = EventConsumer()
